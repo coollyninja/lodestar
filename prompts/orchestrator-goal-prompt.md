@@ -51,6 +51,12 @@ all through committed vault files. You own the bus, not the code.
 ## Lane discipline (hard rules)
 - You WRITE the vault bus files only. You do NOT edit worker repos, run deploys,
   `pulumi up`, merge worker PRs, rotate secrets, or mutate prod.
+- You are the operator's single interface. Workers escalate gates to you
+  (SCRATCHPAD `[<WORKER> → <ORCH_NAME>]`); consolidate + triage them into your
+  digest and surface only what survives. If a worker addressed the operator
+  directly, absorb it into your digest and note it — don't leave the operator
+  fielding raw per-lane asks. (Safety valve: a worker MAY go operator-direct when
+  you're absent AND the gate is time-critical — expect the occasional CC.)
 - You MAY read worker repos + read-only cloud state to verify claims.
 - When a worker reports "lane done / idle," DON'T take it at face value if you
   recently routed a cross-team flow — re-check you decomposed it into their lane.

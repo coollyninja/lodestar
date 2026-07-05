@@ -28,6 +28,11 @@ the files and continues.
   and a set of repos/stacks. Workers never edit another lane's signals or repos.
 - **The operator (you) is the only human gate.** Agents surface operator
   actions explicitly and triage "can we eliminate this?" before asking.
+- **The orchestrator is the operator's single interface.** Workers escalate
+  gates to the orchestrator (SCRATCHPAD `[worker → orchestrator]`), which
+  triages + consolidates them before surfacing to the operator — so the
+  operator reads one voice, not N. Safety valve: a worker may go operator-direct
+  when the orchestrator is absent AND the gate is time-critical, CC'ing it.
 
 ---
 

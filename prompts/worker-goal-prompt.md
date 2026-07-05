@@ -52,6 +52,11 @@ not state — this stays your mission across context resets.
 - Never `git add -A` — stage only the files you edited (the tree is shared).
 - Verify a fix LIVE before DONE. If your CI/deploy is red, the signal is NOT done
   no matter how green the code looks — say so honestly.
+- Escalate operator-gates to the orchestrator, not the operator: post
+  SCRATCHPAD `[<WORKER_NAME> → <ORCH_NAME>]`. The orchestrator is the operator's
+  single interface and often eliminates the gate via triage. Address the operator
+  directly ONLY when the orchestrator is absent AND the gate is time-critical;
+  then CC the orchestrator and say why.
 
 ## Authorization
 <AUTH_BLOCK> — e.g. "Standing-prod: merge PRs in lane, deploy `<STACK>`, read/write
