@@ -123,6 +123,34 @@ for hotfixes or when explicitly authorized.
 
 ---
 
+## Multi-repo / cross-vault lanes
+
+Some lanes legitimately span more than one repo — a second vault, a satellite
+code repo. The rules:
+
+1. **`repos:` is the permission list.** A signal whose work leaves the bus
+   vault declares every repo/vault it may clone + write in its `repos:`
+   frontmatter (see `prompts/signal-template.md`). A worker never touches a
+   repo absent from that list. The bus vault is always implied — read-write
+   for bus files only.
+2. **Per-repo branch discipline is unchanged.** In every satellite repo, work
+   on `claude/<short-description>` against that repo's default branch, PR per
+   that repo's conventions — exactly as above.
+3. **The bus stays the single coordination point.** Claims, status flips,
+   activity logs, and acceptance evidence live in the bus vault only. **Never
+   put signal files in a satellite repo** — no mirrored `signals/`,
+   `SCRATCHPAD.md`, or `BLOCKERS.md`. A second coordination surface guarantees
+   drift.
+4. **Credentials per repo, per host.** Each satellite repo gets its own deploy
+   key or scoped token, same auth pattern as the bus (see "Separate-machine
+   specifics" below). Don't hand every agent host credentials for every repo —
+   scope them to the repos its lanes are listed for.
+
+A wake that ships work in a satellite still ends with a bus commit recording
+the state — the fleet only sees what's on the bus.
+
+---
+
 ## Separate-machine specifics
 
 - **Clone, don't assume a shared FS.** Each host `git clone <remote>` into its
