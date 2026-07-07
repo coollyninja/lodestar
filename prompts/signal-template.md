@@ -33,7 +33,9 @@ live-state finding) — not a theory. If a feature: the exact change + flow.>
 ## Acceptance test
 <The REAL-PATH check that closes this signal. Prefer a live probe / real user
 action over a mocked test — "the deploy went green" is not acceptance. State who
-verifies and how.>
+verifies and how. If the work merged code, DONE additionally requires the pasted
+output of `git merge-base --is-ancestor <merge-sha> origin/main && echo ancestor-ok`
+in the activity log — a forge "MERGED" badge is not proof the commits reached main.>
 
 ## Notes
 <Gotchas, related memories/feedback, sequencing constraints, eliminate-the-
@@ -50,6 +52,8 @@ operator-step considerations.>
 - **IN_PROGRESS** — code in flight (PR open / CI running).
 - **DEPLOYED** — merged + deployed, awaiting the live acceptance check.
 - **DONE** — acceptance test passed LIVE. The only terminal "success" state.
+  If the work merged code, also paste the ancestry check (see Acceptance test
+  above) — forges have reported MERGED while the commits never reached main.
 - **BLOCKED** — can't proceed until a named `blocked_by` (another signal) or a
   hard external-event gate clears. Must name the trigger. Use this for "engineering
   done, waiting on a real external event that can't be faked" (e.g. validates only
@@ -67,9 +71,17 @@ operator-step considerations.>
 > work but still visible. A hard external gate is **BLOCKED with a named trigger**.
 > The only legitimate DEFERRED is an explicit operator park. (`feedback_no_defer_only_reprioritize`)
 
+> **Residuals get signals before the parent closes.** A signal or blocker may
+> not close while a residual it spawned (a follow-up fix, a live-patched
+> workaround, a known gap) lacks its own signal — the closer files the residual
+> signal in the same commit as the close. An untracked residual silently
+> becomes unmanaged live state.
+
 ## Anti-patterns to avoid
 
 - Marking DONE on "merged" or "deployed" without a live check (`feedback_no_seed_data`).
+- Closing a signal/blocker while a residual it spawned has no signal of its
+  own — file the residual signal in the same commit as the close.
 - A "definitive fix" commit that's actually partial — audit the mechanism vs.
   the live state before trusting it (`feedback_partial_fix_audit`).
 - A cross-team flow filed as ONE lane's signal with the other lanes as footnotes

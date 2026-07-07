@@ -151,12 +151,21 @@ READY → CLAIMED → IN_PROGRESS → DEPLOYED → DONE
 - A worker **claims** a READY signal (sets owner + status), works it, ships,
   **verifies live**, then flips DONE. "Merged" ≠ "deployed" ≠ "verified" —
   only a real-path check closes a signal (see `feedback_no_seed_data`).
+- **"Merged" ≠ "landed" either.** Forges have reported MERGED while the commits
+  never reached main. DONE on a signal that merged code requires the pasted
+  output of `git merge-base --is-ancestor <merge-sha> origin/main && echo ancestor-ok`
+  in its activity log — in addition to the live check.
 - **BLOCKED** names a `blocked_by` signal OR a hard external-event trigger
   (engineering done, waiting on a real event that can't be faked).
 - **Don't park work in DEFERRED because it's lower priority** — that hides it
   from the owning loop (which sweeps READY). Use a **low-priority READY** and
   re-order. DEFERRED is reserved for an explicit *operator* park.
   (`feedback_no_defer_only_reprioritize`)
+- **Residuals get signals before the parent closes.** A signal or blocker may
+  not close while a residual it spawned (a follow-up fix, a live-patched
+  workaround, a known gap) lacks its own signal — the closer files it in the
+  same commit as the close. An untracked residual silently becomes unmanaged
+  live state.
 - The orchestrator audits: a signal claiming DONE whose deploy actually failed
   gets re-opened. Trust the live system, not the commit message.
 
