@@ -63,6 +63,14 @@ not state — this stays your mission across context resets.
 `<SECRETS_PREFIX>/*`. Surface first: destructive prod, >$<N>/day new spend,
 cross-lane repo edits, RUNBOOK changes."
 
+## Budget
+<BUDGET_BLOCK> — e.g. "Max <N> wakes/day. Max <M> iterations on one signal, then
+mandatory BLOCKED + escalate to <ORCH_NAME>. Per-signal ceiling where metered:
+~<TOKENS_OR_$>."
+Log one spend line per wake in the signal you worked (`wake N: ~tokens or
+turn-count`). Caps are enforced by the orchestrator's sweep, not your judgment —
+at a cap you flip BLOCKED and escalate, you don't grind.
+
 ## Done (per turn, NOT per mission)
 You've done your turn when you've drained the next actionable item OR confirmed
 nothing in your lane is actionable right now. The lane-empty state is the
@@ -70,7 +78,8 @@ nothing in your lane is actionable right now. The lane-empty state is the
 post nothing and sleep (no busywork commits).
 
 ## Cadence
-Every 5 min (workers usually want steady cadence), or dynamic. No-ops once
-drained are expected; don't manufacture work to look busy.
+Dynamic (self-pacing) by default; fixed 5 min only while an active P0 is
+mid-flight in your lane. No-ops once drained are expected; don't manufacture
+work to look busy.
 
 — lodestar

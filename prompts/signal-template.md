@@ -40,7 +40,11 @@ verifies and how.>
 operator-step considerations.>
 
 ## Activity log
+<One line per wake that touches this signal — what moved, ending with a spend
+entry (`wake N: ~tokens or turn-count`). The orchestrator's sweep checks spend
+lines against the lane's budget caps (see the goal templates).>
 - <date> — filed by <who> (<context>). <one-line summary>.
+- <date> — <owner>: <what moved>. wake <N>: ~<tokens or turn-count>.
 ```
 
 ## Status semantics (be strict)
