@@ -15,6 +15,7 @@ unblocks:                      # what this enables downstream (helps prioritize)
 audit_ref:                     # where this came from (operator request, audit, sweep)
 priority: <P0|P1|P2> — <one-line why>
 loop_mode: continuous          # or per_iteration
+subswarm_budget:               # optional — "max N agents, ~T tokens". Absent = no sub-swarms on this signal
 cleanup_paths_provided: yes    # how to revert if this goes wrong
 ---
 
