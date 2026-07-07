@@ -185,7 +185,24 @@ When surfacing one, give the **exact command/click**, not a vague ask.
 | Two agents edited the same file | `git pull --rebase`, re-apply. Bus files are designed to merge. |
 | A worker's lane is stuck | Orchestrator surfaces it (with the exact fix) after N idle cycles. |
 | Whole fleet idle | Check each agent's loop is actually firing; restart loops. The bus state is intact regardless. |
-| Lane *looks* stalled (silent N cycles) | **Don't assume a dead loop from commit-silence** — build-/test-/walk-heavy lanes work long stretches uncommitted. Confirm a POSITIVE dead-loop signal (worker reports idle, OR zero activity + empty working tree + an unanswered SCRATCHPAD ask) before surfacing an operator restart. A false stall-flag wastes an operator action and demoralizes a working agent. |
+| Lane *looks* stalled (silent N cycles) | **Don't assume a dead loop from commit-silence** — build-/test-/walk-heavy lanes work long stretches uncommitted. Confirm a POSITIVE dead-loop signal (a stale heartbeat — see below — OR worker reports idle, OR zero activity + empty working tree + an unanswered SCRATCHPAD ask) before surfacing an operator restart. A false stall-flag wastes an operator action and demoralizes a working agent. |
+
+### Heartbeats & dead-loop detection
+
+The stall row above forbids inferring death from commit-silence and asks for a
+POSITIVE dead-loop signal. Heartbeats are that signal. (Motivated by observed
+multi-day stalls that were found by the operator, not the system.)
+
+1. Every agent owns `<OPS>/heartbeats/<agent>.md` — **one line, overwritten
+   each wake**: `wake N | <ISO timestamp> | active|idle|blocked`.
+2. Bump it at the END of every wake, in the same commit as the wake's other
+   bus writes. Idle wake with nothing else to commit? The heartbeat commits
+   alone — the one permitted "busywork" commit — capped at **1/hour**.
+3. Detection is external: any watcher/cron alerts when a heartbeat goes stale
+   by more than **2× that agent's declared loop cadence**. Staleness then
+   means "the loop is dead", never "the lane is quiet".
+4. This doubles as the dead-man switch: **no unattended overnight run without
+   heartbeats + a watcher on them.**
 
 ---
 
