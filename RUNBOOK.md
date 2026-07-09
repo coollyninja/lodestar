@@ -126,6 +126,13 @@ Idle is fine. If nothing moved and nothing's actionable, **skip the busywork**,
 post no digest, and sleep. Manufacturing no-op commits to "look busy" is the
 anti-pattern.
 
+**Sub-swarms:** workers are Claude Code sessions and CAN fan out to subagent
+swarms mid-wake — but swarms multiply spend invisibly, and swarm output dies
+with the session unless committed. So: a swarm is allowed only when the signal
+declares a `subswarm_budget:` (max agents + token ceiling), all output is flushed
+to committed+pushed files before the wake ends, and the parent worker verifies
+it — swarm self-reports are never acceptance evidence.
+
 ---
 
 ## 5. Git-sync protocol (the load-bearing discipline)

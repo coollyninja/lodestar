@@ -58,6 +58,14 @@ not state — this stays your mission across context resets.
   directly ONLY when the orchestrator is absent AND the gate is time-critical;
   then CC the orchestrator and say why.
 
+## Sub-swarms
+- Spawn subagent swarms mid-wake ONLY when the signal declares `subswarm_budget:`
+  (max agents + token ceiling). No budget on the signal = no swarm.
+- Flush ALL swarm output to committed+pushed files before the wake ends —
+  sub-agents are stateless too; uncommitted swarm work is lost.
+- YOU verify swarm output. A swarm's self-report is never acceptance evidence.
+- Log one line on the signal's activity log: agents used + approx spend.
+
 ## Authorization
 <AUTH_BLOCK> — e.g. "Standing-prod: merge PRs in lane, deploy `<STACK>`, read/write
 `<SECRETS_PREFIX>/*`. Surface first: destructive prod, >$<N>/day new spend,
