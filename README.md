@@ -19,6 +19,7 @@ lodestar/
 ├── RUNBOOK.md                # the process
 ├── GIT-SYNC.md               # git-sync protocol (cross-machine sync)
 ├── bootstrap-lodestar.sh       # idempotent scaffolder for a new vault
+├── spawn-agent.sh              # one-command agent bring-up / respawn
 └── prompts/
     ├── orchestrator-goal-prompt.md   # orchestrator /goal template
     ├── worker-goal-prompt.md         # worker /goal template
@@ -38,6 +39,10 @@ git push
 # /loop (start its heartbeat). One orchestrator + N workers.
 ```
 
+## Spawning an agent
+`bash lodestar/spawn-agent.sh <goal-file>` validates the bus and prints that
+agent's paste-ready `/goal` + recommended `/loop`; add `--tmux <name>` to open a
+detached tmux session running `claude` already primed with the goal.
 
 ## The five ideas that make it work
 1. **Git is the only state.** Not committed+pushed = invisible. Pull before
