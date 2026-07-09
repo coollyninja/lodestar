@@ -13,6 +13,7 @@ owner:                         # set to the worker name on claim
 blocked_by:                    # name the blocking signal/blocker if BLOCKED; "—" if none
 unblocks:                      # what this enables downstream (helps prioritize)
 audit_ref:                     # where this came from (operator request, audit, sweep)
+repos:                         # optional — repos/vaults this lane may clone+write for THIS signal; omit = bus vault only
 priority: <P0|P1|P2> — <one-line why>
 loop_mode: continuous          # or per_iteration
 cleanup_paths_provided: yes    # how to revert if this goes wrong
@@ -67,6 +68,24 @@ operator-step considerations.>
 > work but still visible. A hard external gate is **BLOCKED with a named trigger**.
 > The only legitimate DEFERRED is an explicit operator park. (`feedback_no_defer_only_reprioritize`)
 
+## Multi-repo signals (`repos:`)
+
+`repos:` is optional. Add it only when the work spans repos beyond the bus
+vault (a second vault, a satellite code repo):
+
+```yaml
+repos:
+  - git@github.com:acme/satellite-service.git
+  - git@github.com:acme/second-vault.git
+```
+
+- **The list is a permission boundary.** The worker may clone + write only the
+  repos listed. No `repos:` = bus vault only.
+- **The bus vault is always implied** — read-write for **bus files only**
+  (this signal, SCRATCHPAD, BLOCKERS), never for code.
+- Cross-repo git rules (branching, credentials, no signal files in satellites)
+  live in GIT-SYNC.md → "Multi-repo / cross-vault lanes".
+
 ## Anti-patterns to avoid
 
 - Marking DONE on "merged" or "deployed" without a live check (`feedback_no_seed_data`).
@@ -78,4 +97,6 @@ operator-step considerations.>
   READY (re-order, don't hide). DEFERRED hides work from the owning loop.
 - A time-gated / "soak N days" acceptance criterion — gate on a real event
   (real user/customer activity), never elapsed time.
+- Cloning or writing a repo the signal's `repos:` doesn't list — scope creep
+  across repos is invisible to the orchestrator's sweep.
 ```
