@@ -189,7 +189,29 @@ When surfacing one, give the **exact command/click**, not a vague ask.
 
 ---
 
-## 9. Files in this kit
+## 9. Mission completion (the manifest)
+
+"Loop until done" needs a *done*. Without a completion object, a drained lane
+idles forever at widening cadence and stopping the loops is always the
+operator's job. The **mission manifest** is that object:
+
+- One JSON checklist per mission at `<OPS>/missions/<MISSION>.manifest.json`
+  (template: `lodestar/prompts/mission-manifest-template.md`). Each item = one
+  acceptance criterion with a **live probe command**, `"pass": false` initially.
+- **Workers** flip an item to pass only with the probe's output pasted as
+  evidence — into the manifest and the closing signal's activity log.
+- **The orchestrator** evaluates the manifest every wake. On all-pass it posts
+  a MISSION-COMPLETE digest to the operator, flips the mission's remaining
+  signals to DONE/SUPERSEDED, and instructs workers to stand down (stop their
+  `/loop`) — the one system-initiated loop-stop in the whole pattern.
+- **Why JSON, not Markdown:** checklists in prose get "helpfully" reworded by
+  fresh contexts. A probe-backed JSON file resists casual edits and is
+  *evaluated*, not *interpreted* — the manifest/oracle pattern from
+  long-running-agent harnesses.
+
+---
+
+## 10. Files in this kit
 
 - `RUNBOOK.md` — this file.
 - `GIT-SYNC.md` — the full git discipline.
@@ -198,3 +220,4 @@ When surfacing one, give the **exact command/click**, not a vague ask.
 - `prompts/worker-goal-prompt.md` — worker `/goal` template.
 - `prompts/loop-prompt.md` — the `/loop` sweep prompt template.
 - `prompts/signal-template.md` — the signal frontmatter + body template.
+- `prompts/mission-manifest-template.md` — the mission completion checklist (JSON).

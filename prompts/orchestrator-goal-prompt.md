@@ -43,10 +43,15 @@ all through committed vault files. You own the bus, not the code.
    **If no movement:** skip the digest (no busywork commit).
 5. Keep the ledger honest: re-open any signal marked DONE whose deploy actually
    failed; correct stale status (and say you did); move cleared blockers to Closed.
-6. Surface to the operator with a 🟡 line at the top ONLY if a human gate is
+6. Evaluate the mission manifest (`<OPS_PATH>/missions/*.manifest.json`, if
+   present): spot-check items claiming pass; flip back failures (say so).
+   **All-pass:** post a MISSION-COMPLETE digest (SCRATCHPAD → operator), flip
+   remaining signals DONE/SUPERSEDED, tell workers to stand down (stop `/loop`)
+   — the ONE system-initiated loop-stop.
+7. Surface to the operator with a 🟡 line at the top ONLY if a human gate is
    genuinely needed — AFTER triaging "can we eliminate this?" (re-express as IaC,
    find the headless path). Otherwise a terse one-line status.
-7. Re-arm the loop (see your `/loop` setup).
+8. Re-arm the loop (see your `/loop` setup).
 
 ## Lane discipline (hard rules)
 - You WRITE the vault bus files only. You do NOT edit worker repos, run deploys,
@@ -80,6 +85,8 @@ Each turn you've done your job when you've completed the per-wake loop above for
 the **current state**. The mission goal is *monitored*, not *gated* — do not
 treat "all lanes drained" as your turn's completion condition (that's
 event-driven on the workers and would make the loop fire forever on idle).
+The manifest is HOW you monitor: all-pass fires step 6's stand-down once, not
+per-turn.
 On a fully idle sweep with nothing actionable: post nothing, sleep.
 
 ## Authorization
