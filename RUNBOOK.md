@@ -21,9 +21,9 @@ the files and continues.
   - `SCRATCHPAD.md` — async cross-agent threads (the message bus).
   - `BLOCKERS.md` — cross-cutting blockers (the dependency ledger).
   - `<agent>-goal-prompt.md` — each agent's durable mission (its identity).
-- **Agents are stateless + idempotent.** Every wake: `git pull` → read bus →
-  do the smallest useful thing → commit → push → sleep. A respawned agent is
-  indistinguishable from one that never died.
+- **Agents are stateless + idempotent.** Every wake: `git pull` → re-read goal →
+  read bus → do the smallest useful thing → commit → push → sleep. A respawned
+  agent is indistinguishable from one that never died.
 - **Lanes prevent collisions.** Each worker owns a signal PREFIX (e.g. `INFRA-*`)
   and a set of repos/stacks. Workers never edit another lane's signals or repos.
 - **The operator (you) is the only human gate.** Agents surface operator
@@ -104,14 +104,22 @@ This is the heartbeat contract. Both orchestrator and workers follow it:
 
 ```
 1. git pull --ff-only                      # sync the bus + repos
-2. Read SCRATCHPAD top + BLOCKERS open      # what's new / what's stuck
-3. Sweep my lane's signals (workers) OR all lanes (orchestrator)
-4. Do the SMALLEST useful next action       # one signal, one fix, one route
-5. Update the relevant file(s) (signal status / SCRATCHPAD / BLOCKERS)
-6. git add <specific files> && commit && push   # NEVER `git add -A` blindly
-7. If a human gate is needed: surface it (🟡) with triage
-8. Sleep until next heartbeat (re-arm /loop)
+2. Re-read my goal file (goals/<agent>-goal-prompt.md)   # disk beats pasted /goal
+3. Read SCRATCHPAD top + BLOCKERS open      # what's new / what's stuck
+4. Sweep my lane's signals (workers) OR all lanes (orchestrator)
+5. Do the SMALLEST useful next action       # one signal, one fix, one route
+6. Update the relevant file(s) (signal status / SCRATCHPAD / BLOCKERS)
+7. git add <specific files> && commit && push   # NEVER `git add -A` blindly
+8. If a human gate is needed: surface it (🟡) with triage
+9. Sleep until next heartbeat (re-arm /loop)
 ```
+
+**The goal file on disk is authoritative over the pasted `/goal`.** The paste
+only bootstraps a session; a wound-down agent otherwise re-onboards against a
+stale goal. Re-reading it every wake makes goal edits **rolling updates**:
+commit a change to `goals/<agent>-goal-prompt.md` and every agent picks it up
+on its next wake — convention upgrades ship as ordinary commits, no broadcast
+needed. Goals stay under ~4K, so the re-read is trivial against a full wake.
 
 Idle is fine. If nothing moved and nothing's actionable, **skip the busywork**,
 post no digest, and sleep. Manufacturing no-op commits to "look busy" is the
@@ -186,6 +194,11 @@ When surfacing one, give the **exact command/click**, not a vague ask.
 | A worker's lane is stuck | Orchestrator surfaces it (with the exact fix) after N idle cycles. |
 | Whole fleet idle | Check each agent's loop is actually firing; restart loops. The bus state is intact regardless. |
 | Lane *looks* stalled (silent N cycles) | **Don't assume a dead loop from commit-silence** — build-/test-/walk-heavy lanes work long stretches uncommitted. Confirm a POSITIVE dead-loop signal (worker reports idle, OR zero activity + empty working tree + an unanswered SCRATCHPAD ask) before surfacing an operator restart. A false stall-flag wastes an operator action and demoralizes a working agent. |
+
+Respawn and goal-refresh are the same mechanism: the pasted `/goal` only
+bootstraps the session, and every wake re-reads `goals/<agent>-goal-prompt.md`
+from disk — so editing the goal file updates a live agent exactly as a respawn
+would.
 
 ---
 

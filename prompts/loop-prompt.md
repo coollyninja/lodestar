@@ -4,6 +4,11 @@ The `/goal` sets the durable mission; `/loop` drives the recurring heartbeat.
 Use the matching sweep prompt below. The `/loop` skill self-paces (dynamic) or
 takes a fixed interval as a leading token (`/loop 5m <prompt>`).
 
+Every wake re-reads the agent's goal file from `goals/` right after the pull —
+**the file on disk is authoritative over the pasted `/goal`** (the paste only
+bootstraps the session). Goal edits are rolling updates: commit them and every
+agent picks them up on its next wake, no broadcast needed.
+
 ---
 
 ## Orchestrator loop prompt
@@ -11,8 +16,9 @@ takes a fixed interval as a leading token (`/loop 5m <prompt>`).
 Paste after `/loop ` (dynamic) or `/loop 5m ` (fixed). Replace `<PLACEHOLDERS>`.
 
 ```
-resume orchestrating Lodestar per <ORCH_NAME> /goal. Sweep vault + worker repos
-(<REPO_LIST>) for movement since last cycle. Read SCRATCHPAD top + BLOCKERS.md.
+resume orchestrating Lodestar per <ORCH_NAME> /goal. git pull, then re-read
+goals/<ORCH_NAME>-goal-prompt.md — disk beats pasted /goal. Sweep vault + worker
+repos (<REPO_LIST>) for movement since last cycle. Read SCRATCHPAD top + BLOCKERS.md.
 If team-side movement: post one [<ORCH_NAME> → all teams + operator] cycle digest
 at TOP of Active threads, commit, push. If no movement: skip digest. Status to
 operator with 🟡 at top if any operator action needed; otherwise terse one-liner.
@@ -24,7 +30,8 @@ manufacture busywork — post nothing and sleep.
 
 ```
 resume working the <PREFIX>-* lane per <WORKER_NAME> /goal. git pull (vault +
-<REPOS>). Read SCRATCHPAD threads to me/all + BLOCKERS rows I own. Drain my lane:
+<REPOS>), then re-read goals/<WORKER_NAME>-goal-prompt.md — disk beats pasted
+/goal. Read SCRATCHPAD threads to me/all + BLOCKERS rows I own. Drain my lane:
 blockers before backlog, P0/P1 first; claim → PR → CI → merge → deploy <STACK> →
 verify live → flip DONE. Post SCRATCHPAD on landing/new-blocker, commit+push the
 status update. If nothing actionable, sleep without a busywork commit.
