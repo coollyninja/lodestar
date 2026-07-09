@@ -2,7 +2,8 @@
 # bootstrap-lodestar.sh — idempotent scaffolder for Lodestar in any vault.
 #
 # Creates the coordination bus under <OPS> (default specs/active/ops/):
-#   SCRATCHPAD.md, BLOCKERS.md, signals/_TEMPLATE.md, goals/.gitkeep
+#   SCRATCHPAD.md, BLOCKERS.md, signals/_TEMPLATE.md, goals/.gitkeep,
+#   heartbeats/README.md
 # and copies the prompt templates if run from a vault that doesn't have them.
 #
 # Safe to re-run: never overwrites an existing file (prints "exists, skipped").
@@ -17,6 +18,7 @@ OPS="${OPS:-specs/active/ops}"
 ROOT="$(pwd)"
 SIGNALS="$OPS/signals"
 GOALS="$OPS/goals"
+HEARTBEATS="$OPS/heartbeats"
 
 say() { printf '[bootstrap] %s\n' "$*"; }
 mk()  { # mk <path> <heredoc-content via stdin>
@@ -28,7 +30,7 @@ mk()  { # mk <path> <heredoc-content via stdin>
 }
 
 say "scaffolding Lodestar under $OPS/ (vault: $ROOT)"
-mkdir -p "$SIGNALS" "$GOALS"
+mkdir -p "$SIGNALS" "$GOALS" "$HEARTBEATS"
 
 # --- SCRATCHPAD.md (the message bus) ---
 mk "$OPS/SCRATCHPAD.md" <<'EOF'
@@ -112,6 +114,19 @@ EOF
 mk "$GOALS/.gitkeep" <<'EOF'
 EOF
 
+# --- heartbeats/README.md ---
+mk "$HEARTBEATS/README.md" <<'EOF'
+# Heartbeats
+
+One file per agent, `<agent>.md`, ONE line overwritten every wake:
+
+    wake N | <ISO timestamp> | active|idle|blocked
+
+Bump it in the same commit as the wake's other bus writes; when idle, commit it
+alone (max 1 heartbeat commit/hour). A watcher/cron alerts on staleness > 2x
+the agent's declared loop cadence. See RUNBOOK §8.
+EOF
+
 # --- README pointer in the ops dir ---
 mk "$OPS/README.md" <<'EOF'
 # Ops bus
@@ -123,6 +138,7 @@ This directory is the coordination bus for Lodestar (see
 - `SCRATCHPAD.md` — async cross-agent threads (the message bus).
 - `BLOCKERS.md` — cross-cutting blockers (the dependency ledger).
 - `goals/` — each agent's durable /goal prompt (filled from the templates).
+- `heartbeats/<agent>.md` — one-line per-wake liveness stamp (the dead-man switch).
 
 To spin up an agent: fill a goal template into `goals/<agent>-goal-prompt.md`,
 paste it as that session's `/goal`, then start its `/loop`. See the RUNBOOK.
