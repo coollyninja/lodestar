@@ -89,8 +89,9 @@ stack, and reports.
 2. Open a `claude` session in the vault root (so it can read the bus).
 3. **Set its mission** with `/goal`, pasting `lodestar/prompts/worker-goal-prompt.md`
    with placeholders filled for this lane (PREFIX, repos, stack, auth exceptions).
-4. **Start its loop** with `/loop 5m <sweep prompt>` (workers usually want a
-   steady cadence) or dynamic. See `lodestar/prompts/loop-prompt.md`.
+4. **Start its loop** with `/loop <sweep prompt>` (dynamic, self-pacing — the
+   default; see §8) or `/loop 5m <sweep prompt>` while an active P0 is
+   mid-flight. See `lodestar/prompts/loop-prompt.md`.
 5. The worker wakes, pulls, drains its lane, commits + pushes, sleeps.
 
 To add a second worker: repeat with a different PREFIX. To respawn a dead
@@ -184,7 +185,31 @@ When surfacing one, give the **exact command/click**, not a vague ask.
 
 ---
 
-## 8. Failure & recovery
+## 8. Cost discipline
+
+Agent loops are metered processes. A fixed `/loop 5m` fires **~288 wakes/day
+per agent** even when the lane is drained; sub-swarms and "one more iteration"
+retries multiply spend invisibly. (Motivated by an observed failure class: a
+single uncapped loop left running overnight burned hundreds of dollars on idle
+wakes.)
+
+1. **Dynamic `/loop` is the default.** Fixed cadence only while an active P0
+   is mid-flight; widen or go dynamic the moment it clears. (Cadence table:
+   `lodestar/prompts/loop-prompt.md`.)
+2. **Every goal carries a budget clause** (see the goal templates): max
+   wakes/day, max iterations per signal before a mandatory BLOCKED + escalate,
+   and — where the platform meters it — a per-signal token/$ ceiling.
+3. **Every wake that works a signal logs one spend line** in its activity log:
+   `wake N: ~tokens or turn-count`.
+4. **Enforcement lives OUTSIDE model judgment.** Caps are written in the goal
+   and checked by the orchestrator's sweep against the spend lines — never
+   left to an agent's in-loop sense of "almost there." A signal past its
+   iteration cap flips BLOCKED and lands in the digest; an agent at a cap
+   escalates, it doesn't grind.
+
+---
+
+## 9. Failure & recovery
 
 | Failure | Recovery |
 |---|---|
@@ -219,7 +244,7 @@ would.
 
 ---
 
-## 9. Mission completion (the manifest)
+## 10. Mission completion (the manifest)
 
 "Loop until done" needs a *done*. Without a completion object, a drained lane
 idles forever at widening cadence and stopping the loops is always the
@@ -241,7 +266,7 @@ operator's job. The **mission manifest** is that object:
 
 ---
 
-## 10. Files in this kit
+## 11. Files in this kit
 
 - `RUNBOOK.md` — this file.
 - `GIT-SYNC.md` — the full git discipline.
